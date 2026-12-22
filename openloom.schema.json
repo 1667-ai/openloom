@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Loom 2.0 and 1667's 2.1 draft — export checks",
+  "description": "Check the document structure and the proposed fields. See spec.md for checks that require more than one field.",
+  "type": "object",
+  "required": ["format", "version", "trees"],
+  "properties": {
+    "format": {"const": "open-loom"},
+    "version": {"enum": ["2.0", "2.1"]},
+    "exportedAt": {"$ref": "#/$defs/timestamp"},
+    "generator": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}}
+    },
+    "agents": {"$ref": "#/$defs/agents"},
+    "trees": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tree"}},
+    "extensions": {"type": "object"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "agents": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": {"type": "string"},
+          "type": {"enum": ["human", "model"]},
+          "modelRef": {"type": "string"},
+          "configuration": {"type": "object"}
+        }
+      }
+    },
+    "nodeIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "tree": {
+      "type": "object",
+      "required": ["id", "title", "rootNodeIds", "nodes", "edges"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "mode": {"type": "string"},
+        "systemContext": {"type": "string"},
+        "createdAt": {"$ref": "#/$defs/timestamp"},
+        "updatedAt": {"$ref": "#/$defs/timestamp"},
+        "agents": {"$ref": "#/$defs/agents"},
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {"name": {"type": "string"}, "color": {"type": "string"}}
+          }
+        },
+        "rootNodeIds": {"$ref": "#/$defs/nodeIds"},
+        "currentNodeId": {"$ref": "#/$defs/id"},
+        "currentPath": {"$ref": "#/$defs/nodeIds"},
+        "nodes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/node"}
+        },
+        "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+        "extensions": {"type": "object"}
+      },
+      "dependentRequired": {"currentPath": ["currentNodeId"]}
+    },
+    "edge": {
+      "type": "object",
+      "required": ["type", "sources", "targetNodeId"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"type": "string"},
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["nodeId"],
+            "properties": {
+              "nodeId": {"$ref": "#/$defs/id"},
+              "role": {"type": "string"}
+            }
+          }
+        },
+        "targetNodeId": {"$ref": "#/$defs/id"},
+        "createdAt": {"$ref": "#/$defs/timestamp"},
+        "extensions": {"type": "object"}
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {"type": {"type": "string"}},
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "text"}}},
+          "then": {"required": ["text"], "properties": {"text": {"type": "string"}}}
+        },
+        {
+          "if": {"properties": {"type": {"enum": ["image", "audio"]}}},
+          "then": {
+            "required": ["ref", "mimeType"],
+            "properties": {
+              "ref": {"type": "string"},
+              "mimeType": {"type": "string"},
+              "width": {"type": "number"},
+              "height": {"type": "number"},
+              "altText": {"type": "string"},
+              "durationMs": {"type": "number"},
+              "transcript": {"type": "string"}
+            }
+          }
+        }
+      ]
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "content", "author"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "content": {"type": "array", "items": {"$ref": "#/$defs/block"}},
+        "createdAt": {"$ref": "#/$defs/timestamp"},
+        "author": {
+          "type": "object",
+          "required": ["role"],
+          "properties": {
+            "role": {"type": "string"},
+            "agentId": {"$ref": "#/$defs/id"},
+            "name": {"type": "string"}
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "bookmarked": {"type": "boolean"},
+            "bookmarkLabel": {"type": "string"},
+            "pruned": {"type": "boolean"},
+            "excluded": {"type": "boolean"},
+            "tags": {"type": "array", "items": {"type": "string"}},
+            "rating": {"type": "integer"},
+            "note": {"type": "string"}
+          }
+        },
+        "editedFrom": {"$ref": "#/$defs/id"},
+        "generation": {
+          "type": "object",
+          "properties": {
+            "provider": {"type": "string"},
+            "model": {"type": "string"},
+            "parameters": {"type": "object"},
+            "requestId": {"type": "string"},
+            "requestedAt": {"$ref": "#/$defs/timestamp"},
+            "receivedAt": {"$ref": "#/$defs/timestamp"},
+            "latencyMs": {"type": "number"},
+            "usage": {"type": "object"},
+            "completionIndex": {"type": "integer"},
+            "contentHash": {"type": "string"},
+            "parentHashes": {"type": "array", "items": {"type": "string"}},
+            "hashAlgorithm": {"type": "string"},
+            "rawResponse": {"type": "object"},
+            "tokens": {"$ref": "#/$defs/tokens"},
+            "request": {"$ref": "#/$defs/request"},
+            "finishReason": {"type": "string", "minLength": 1}
+          }
+        },
+        "extensions": {"type": "object"}
+      }
+    },
+    "token": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "logprob": {"type": "number", "maximum": 0}
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "required": ["items"],
+      "properties": {
+        "block": {"type": "integer", "minimum": 0, "default": 0},
+        "startByte": {"type": "integer", "minimum": 0},
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/token",
+            "properties": {
+              "alternatives": {"type": "array", "items": {"$ref": "#/$defs/token"}}
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [{"required": ["prompt"]}, {"required": ["messages"]}],
+      "properties": {
+        "prompt": {"type": "string"},
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "content"],
+            "properties": {
+              "role": {"type": "string", "minLength": 1},
+              "content": {"type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
