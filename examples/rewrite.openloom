@@ -1,0 +1,26 @@
+{
+  "format": "open-loom",
+  "version": "2.0",
+  "trees": [{
+    "id": "versions",
+    "title": "An edit to an earlier sentence",
+    "mode": "buffer",
+    "rootNodeIds": ["prefix"],
+    "currentNodeId": "after",
+    "nodes": {
+      "prefix": {"id": "prefix", "author": {"role": "human"}, "content": [{"type": "text", "text": "The boat was "}]},
+      "before": {"id": "before", "author": {"role": "human"}, "content": [{"type": "text", "text": "red. We boarded."}]},
+      "after": {
+        "id": "after",
+        "author": {"role": "human"},
+        "content": [{"type": "text", "text": "blue. We boarded."}],
+        "editedFrom": "before",
+        "meta": {"bookmarked": true, "rating": 1}
+      }
+    },
+    "edges": [
+      {"type": "continuation", "sources": [{"nodeId": "prefix"}], "targetNodeId": "before"},
+      {"type": "continuation", "sources": [{"nodeId": "prefix"}], "targetNodeId": "after"}
+    ]
+  }]
+}

@@ -1,0 +1,27 @@
+{
+  "format": "open-loom",
+  "version": "2.0",
+  "trees": [{
+    "id": "key",
+    "title": "One key",
+    "mode": "buffer",
+    "rootNodeIds": ["keyring"],
+    "currentNodeId": "kept",
+    "nodes": {
+      "keyring": {"id": "keyring", "author": {"role": "human"}, "content": [{"type": "text", "text": "Jo had a brass key."}]},
+      "lost": {"id": "lost", "author": {"role": "model"}, "content": [{"type": "text", "text": " It fell into the water."}]},
+      "kept": {"id": "kept", "author": {"role": "model"}, "content": [{"type": "text", "text": " It stayed in her pocket."}]}
+    },
+    "edges": [
+      {"type": "continuation", "sources": [{"nodeId": "keyring"}], "targetNodeId": "lost"},
+      {"type": "continuation", "sources": [{"nodeId": "keyring"}], "targetNodeId": "kept"}
+    ],
+    "extensions": {
+      "ai.1667": {
+        "contextEntries": [
+          {"text": "Jo has the key.", "startNodeId": "keyring", "stopNodeIds": ["lost"]}
+        ]
+      }
+    }
+  }]
+}

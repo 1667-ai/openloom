@@ -1,0 +1,24 @@
+{
+  "format": "open-loom",
+  "version": "2.1",
+  "trees": [{
+    "id": "route",
+    "title": "Two routes to the ferry",
+    "mode": "buffer",
+    "rootNodeIds": ["home"],
+    "currentNodeId": "pier",
+    "currentPath": ["home", "west", "pier"],
+    "nodes": {
+      "home": {"id": "home", "author": {"role": "human"}, "content": [{"type": "text", "text": "We followed the "}]},
+      "east": {"id": "east", "author": {"role": "model"}, "content": [{"type": "text", "text": "canal"}]},
+      "west": {"id": "west", "author": {"role": "model"}, "content": [{"type": "text", "text": "road"}]},
+      "pier": {"id": "pier", "author": {"role": "human"}, "content": [{"type": "text", "text": " to the pier."}]}
+    },
+    "edges": [
+      {"type": "continuation", "sources": [{"nodeId": "home"}], "targetNodeId": "east"},
+      {"type": "continuation", "sources": [{"nodeId": "home"}], "targetNodeId": "west"},
+      {"type": "continuation", "sources": [{"nodeId": "east"}], "targetNodeId": "pier"},
+      {"type": "continuation", "sources": [{"nodeId": "west"}], "targetNodeId": "pier"}
+    ]
+  }]
+}

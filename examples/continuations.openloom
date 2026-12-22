@@ -1,0 +1,57 @@
+{
+  "format": "open-loom",
+  "version": "2.1",
+  "trees": [{
+    "id": "lights",
+    "title": "The last ferry",
+    "mode": "buffer",
+    "rootNodeIds": ["start"],
+    "currentNodeId": "river",
+    "nodes": {
+      "start": {
+        "id": "start",
+        "author": {"role": "human"},
+        "content": [{"type": "text", "text": "From the pier I saw"}]
+      },
+      "river": {
+        "id": "river",
+        "author": {"role": "model"},
+        "content": [{"type": "text", "text": " a light."}],
+        "generation": {
+          "request": {"prompt": "From the pier I saw"},
+          "finishReason": "stop",
+          "tokens": {
+            "items": [
+              {"text": " a", "logprob": -0.5},
+              {
+                "text": " light",
+                "logprob": -0.8,
+                "alternatives": [
+                  {"text": " light", "logprob": -0.8},
+                  {"text": " sail", "logprob": -1.3}
+                ]
+              },
+              {"text": "."}
+            ]
+          }
+        }
+      },
+      "sky": {
+        "id": "sky",
+        "author": {"role": "mixed"},
+        "content": [{"type": "text", "text": " 🌙 over the bay."}],
+        "generation": {
+          "tokens": {
+            "block": 0,
+            "startByte": 5,
+            "items": [{"text": " over", "logprob": -0.6}, {"text": " the", "logprob": -0.1}]
+          }
+        }
+      }
+    },
+    "edges": [
+      {"type": "continuation", "sources": [{"nodeId": "start"}], "targetNodeId": "river"},
+      {"type": "continuation", "sources": [{"nodeId": "start"}], "targetNodeId": "sky"}
+    ]
+  }]
+}
