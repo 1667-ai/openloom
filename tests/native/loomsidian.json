@@ -1,0 +1,11 @@
+{
+  "current": "field",
+  "nodes": {
+    "start": {"text": "Dawn", "parentId": null, "bookmarked": false, "collapsed": false, "unread": false, "searchResultState": null},
+    "field": {"text": " on the field.\n", "parentId": "start", "bookmarked": true, "collapsed": false, "unread": false, "lastVisited": 1234, "searchResultState": null},
+    "hill": {"text": " on the hill.", "parentId": "start", "bookmarked": false, "collapsed": true, "unread": true, "searchResultState": null}
+  },
+  "hoisted": ["start"],
+  "searchTerm": "",
+  "generating": null
+}

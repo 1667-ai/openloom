@@ -1,0 +1,10 @@
+{
+  "selected_node_id": "end",
+  "selected_path": ["start", "short", "end"],
+  "nodes": {
+    "start": {"id": "start", "text": "I took ", "type": "human", "parent_ids": [], "position": {"x": 0, "y": 120}},
+    "long": {"id": "long", "text": "the long", "type": "ai", "model": "sample/model", "parent_ids": ["start"], "position": {"x": 320, "y": 0}},
+    "short": {"id": "short", "text": "the short", "type": "ai", "model": "sample/model", "parent_ids": ["start"], "position": {"x": 320, "y": 240}},
+    "end": {"id": "end", "text": " route.", "type": "human", "parent_ids": ["long", "short"], "position": {"x": 640, "y": 120}}
+  }
+}

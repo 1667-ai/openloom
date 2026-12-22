@@ -3,6 +3,8 @@
 Use this guide to add an importer or exporter and identify data loss.
 You need a synthetic native file, the application's file reader or writer, and the Open Loom draft.
 For local checks, use [the validator](../../../validator.md) from the same revision.
+Use the [TypeScript SDK](../../../typescript/README.md) or [Python SDK](../../../python.md) when it fits the project.
+Check the [reference adapters](../../../adapters.md) before you implement a new mapping.
 
 ## Map the file
 
@@ -37,6 +39,10 @@ Do not send stories to an external validator.
 3. Import a valid file in the target application. Save the tree.
 4. Reopen the tree. Export it again if the application supports export.
 5. Compare path text, sibling order, selection, and evidence after any ID changes.
+6. If the editor has a command interface, run the [conformance suite](../../../conformance/README.md).
+
+For synthetic samples, the [MCP server](../../../mcp.md) can validate a file or return a converted document.
+For private data, use the local validator outside the agent conversation.
 
 | Example | Expected result |
 | --- | --- |

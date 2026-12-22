@@ -8,6 +8,21 @@ It lets a reader open a tree in another editor and explore alternate continuatio
 This proposal has no upstream approval or stable release.
 See [Aspen Grove issue 94](https://github.com/intrinsic-labs/aspen-grove/issues/94) for the original request.
 
+## Choose an integration
+
+| I want to | Start here |
+| --- | --- |
+| Read and write files in a JavaScript or TypeScript project | [TypeScript SDK](typescript/README.md) |
+| Read and write files in a Python project | [Python SDK](python.md) |
+| Convert a Loomsidian, Python Loom, or Webloom file | [Reference adapters](adapters.md) |
+| Check an export without uploading it | [Offline validator](validator.md) |
+| Test an implementation in continuous integration | [Conformance suite](conformance/README.md) |
+| Let an agent inspect, validate, and convert files | [Local MCP server](mcp.md) |
+
+These are development packages. Install them from this checkout.
+Both software development kits (SDKs) read later 2.x documents that satisfy the known structural rules.
+The writers check 2.0 and the proposed 2.1.
+
 ## Add support to an editor
 
 1. Start with the [2.0 buffer example](upstream/buffer-versions.openloom).
@@ -48,7 +63,7 @@ Both files use 2.0.
 Use a synthetic file that shows the problem. Keep private user exports out of issues and tests.
 Describe what an older reader will display and which data it can lose.
 Include the expected result after a save, reload, and export.
-Run the [validator and parser checks](validator.md#repeat-the-checks).
+Run the [package and interoperability checks](conformance/README.md#check-the-development-packages).
 
 Before a stable release, we want results from two independent applications.
 A result must identify the tested versions, file, direction, and any loss of data.

@@ -1,0 +1,34 @@
+{
+  "selected_node_id": "garden",
+  "root": {
+    "id": "window",
+    "text": "A window opened",
+    "meta": {"source": "prompt"},
+    "children": [
+      {
+        "id": "garden",
+        "text": " onto the garden.",
+        "meta": {"source": "AI", "creation_timestamp": "2026-01-02T03:04:05Z"},
+        "tags": ["bookmark", "outdoors"],
+        "generation": {"id": "reply", "index": 1},
+        "children": []
+      },
+      {"id": "gate", "text": " onto the gate.", "meta": {"source": "mixed"}, "children": []}
+    ]
+  },
+  "model_responses": {
+    "reply": {
+      "model": "sample/model",
+      "prompt": {"text": "Private instructions"},
+      "completions": [
+        {"text": " onto the river.", "finishReason": "length"},
+        {"text": " onto the garden.", "finishReason": "stop", "tokens": [
+          {"generatedToken": {"token": " onto", "logprob": null}},
+          {"generatedToken": {"token": " the", "logprob": -0.5}},
+          {"generatedToken": {"token": " garden", "logprob": -0.3}},
+          {"generatedToken": {"token": ".", "logprob": -0.4}}
+        ]}
+      ]
+    }
+  }
+}

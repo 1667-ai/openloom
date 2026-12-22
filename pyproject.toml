@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openloom-format"
+version = "0.1.0.dev0"
+description = "Read, validate, and write Open Loom JSON documents"
+readme = "python.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["jsonschema>=4.26,<5"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.4.0,<3"]
+
+[project.scripts]
+openloom-check = "openloom_format.cli:main"
+openloom-convert = "openloom_format.convert:main"
+openloom-mcp = "openloom_format.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["openloom_format"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"openloom.schema.json" = "openloom_format/openloom.schema.json"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/openloom_format",
+  "/openloom.schema.json",
+  "/python.md",
+  "/LICENSE",
+]

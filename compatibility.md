@@ -17,7 +17,14 @@ The [export operation](https://github.com/intrinsic-labs/aspen-grove/blob/274ad9
 builds a new object from local records.
 We have no evidence of a complete round trip through the application.
 
-## Proposed adapters
+The [reference adapters](adapters.md) support text trees from Loomsidian, Python Loom, and Webloom.
+The [native checks](tests/check_native_adapters.sh) use Webloom's original file functions.
+Both paths kept their text. The export kept the selected path.
+The Python Loom sample retained 764 nodes and 321 chapters during conversion to Open Loom.
+The Loomsidian tests use a synthetic note.
+These checks do not cover the full editor interfaces.
+
+## Format mappings
 
 These mappings come from a review of the linked source files.
 Each link fixes the source revision. The applications use their own file formats.
