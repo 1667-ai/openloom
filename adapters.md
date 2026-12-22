@@ -42,7 +42,6 @@ For conversion between two native formats, the adapter uses Open Loom as the int
 - The adapter omits Python Loom timestamps that lack a time zone.
 - Webloom supports alternate paths to one node. Other native exports reject trees with multiple parents.
 - The adapter can add an empty root for a group of isolated nodes.
-  Python Loom also needs an empty root for a single node or multiple roots.
 - Native exports combine text blocks without separators.
   They omit edit links, generation evidence, and unsupported extensions.
   JavaScript editors can reorder numeric node IDs.
@@ -52,6 +51,29 @@ For conversion between two native formats, the adapter uses Open Loom as the int
 **Privacy.** The adapters omit unknown native fields and application settings.
 The resulting file can still contain private text, including chapter titles and summaries.
 Review the warnings and the output before you share a file.
+
+### Python Loom files
+
+The Technical Name *compound node* means a Python Loom node that stores a tree in `masked_head`.
+The adapter rejects these nodes because the visible text can omit entire branches.
+Before import, undo each hoist in Python Loom. Expand all compound nodes.
+
+Python Loom locks the root when it opens a file.
+The adapter adds an empty root if the tree has one node or several roots.
+It also adds an empty root if the original root contains text.
+You can then edit the original text in Python Loom.
+
+The adapter keeps custom tag names and their scope.
+The Technical Name *scope* identifies the set of nodes to which a tag applies.
+The `socketteer-loom` extension stores custom scopes in `tagScopes`.
+If a custom tag has no definition, the adapter applies it only to the node that has the tag.
+Python Loom supplies its own definitions for built-in tags.
+The adapter omits custom icons, key assignments, and display settings.
+
+Python Loom can [change text when it opens a file](https://github.com/socketteer/loom/blob/91ca920551120ad4508540e8da057c0b94067afc/util/util_tree.py#L334-L362).
+The adapter gives a warning if the text contains `<p>` or `</p`.
+The second check also applies to `</pre>`.
+The exported file keeps the original text. Check the text in the editor before you save it.
 
 ## Use the Python interface
 
@@ -90,4 +112,5 @@ The script checks both files against stored SHA-256 values before execution.
 
 The check compares route text and selection through the Webloom import and export functions.
 It also verifies that the Python Loom import retains 764 nodes and 321 chapter records.
+The return conversion checks the `choice` tag definition and its use on 21 nodes.
 It does not run the editor interfaces or test a complete save and reload in each application.

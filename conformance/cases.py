@@ -98,6 +98,8 @@ def cases():
     yield damaged("secret-header", "dialogue", node + ["answer", "generation", "request", "headers"], {})
     yield damaged("ambiguous-input", "dialogue", node + ["answer", "generation", "request", "prompt"], "hello")
     yield damaged("invalid-calendar-day", "rewrite", ["exportedAt"], "2026-02-29T11:00:00Z")
+    yield damaged("invalid-local-hour", "rewrite", ["exportedAt"], "2026-01-02T24:59:00+01:00")
+    yield damaged("invalid-local-minute", "rewrite", ["exportedAt"], "2026-01-02T23:60:00+00:01")
     original = encode(example("rewrite"))
     yield Case("repeated-key", b'{"version":"2.0",' + original[1:], accept=False)
     yield Case("invalid-utf8", original.replace(b"red.", b"\xff."), accept=False)

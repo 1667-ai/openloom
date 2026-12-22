@@ -42,6 +42,10 @@ The runner starts one process per case. Each process has 30 seconds.
 6. On rejection, leave standard output empty. Return 1.
 7. For an application error, return a different exit code.
 
+The Python and TypeScript examples return 2 for an unexpected exception or an input error.
+Handle these failures in your test command.
+An unhandled exception can return 1 and cause an invalid input case to pass.
+
 Send diagnostics to standard error. The runner omits process output from reports.
 The reader cases include a later 2.x document with unknown fields.
 The export cases require 2.0 or the proposed 2.1.

@@ -44,8 +44,11 @@ python3 -m openloom_format.convert --from webloom --to open-loom \
     "$directory/saved.json" > "$directory/routes.openloom"
 python3 -m openloom_format.convert --from socketteer --to open-loom \
     "$directory/demo.json" > "$directory/demo.openloom"
+python3 -m openloom_format.convert --from open-loom --to socketteer \
+    "$directory/demo.openloom" > "$directory/restored.json"
 python3 -m openloom_format "$directory/routes.openloom" "$directory/demo.openloom"
 python3 - "$directory" <<'PY'
+import json
 from pathlib import Path
 import sys
 
@@ -58,4 +61,17 @@ if routes["currentPath"] != ["home", "west", "pier"] or len(routes["edges"]) != 
 demo = parse_openloom((directory / "demo.openloom").read_bytes())["trees"][0]
 if len(demo["nodes"]) != 764 or len(demo["extensions"]["socketteer-loom"]["chapters"]) != 321:
     sys.exit("Python Loom lost nodes or chapters")
+restored = json.loads((directory / "restored.json").read_bytes())
+if restored["root"]["id"] != demo["rootNodeIds"][0]:
+    sys.exit("Python Loom added a second empty root")
+if restored.get("tags", {}).get("choice", {}).get("scope") != "node":
+    sys.exit("Python Loom lost the choice tag definition")
+pending = [restored["root"]]
+choices = 0
+while pending:
+    node = pending.pop()
+    choices += "choice" in node["tags"]
+    pending.extend(node["children"])
+if choices != 21:
+    sys.exit("Python Loom lost choice tags")
 PY

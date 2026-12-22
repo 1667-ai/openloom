@@ -6,7 +6,8 @@ import addFormats from "ajv-formats";
 // Generate from the repository schema so the SDK never fetches a schema or
 // evaluates generated functions at runtime.
 const current = JSON.parse(await readFile("../openloom.schema.json", "utf8"));
-current.$defs.timestamp.pattern = "^(?!0000)\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$";
+current.$defs.timestamp.pattern =
+  "^(?!0000)\\d{4}-\\d{2}-\\d{2}T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$";
 const future = structuredClone(current);
 future.properties.version = { type: "string", pattern: "^2\\.([2-9]|[1-9]\\d+)$" };
 delete future.$defs.request.additionalProperties;

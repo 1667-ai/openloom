@@ -3,10 +3,10 @@
 import json
 import sys
 
-from openloom_format import InvalidExport, parse_openloom, serialize_openloom
-
 
 def main():
+    from openloom_format import InvalidExport, parse_openloom, serialize_openloom
+
     if sys.argv[1:] not in ([], ["--read"]):
         return 2
     try:
@@ -20,4 +20,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception:
+        # A negative case passes on status 1. Never count an SDK failure as a rejection.
+        print("Python conformance bridge failed.", file=sys.stderr)
+        sys.exit(2)

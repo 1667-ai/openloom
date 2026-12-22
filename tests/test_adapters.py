@@ -63,9 +63,18 @@ class AdapterChecks(unittest.TestCase):
         restored, warnings = convert(document, "open-loom", "socketteer")
         self.assertTrue(any("generation" in warning for warning in warnings))
         self.assertEqual(restored["selected_node_id"], "garden")
-        branches = restored["root"]["children"]
+        container = restored["root"]
+        self.assertEqual(container["text"], "")
+        self.assertFalse(container["mutable"])
+        window, = container["children"]
+        self.assertEqual(window["id"], "window")
+        self.assertEqual(window["text"], "A window opened")
+        self.assertTrue(window.get("mutable", True))
+        self.assertEqual(window["parent_id"], container["id"])
+        branches = window["children"]
         self.assertEqual([branch["id"] for branch in branches], ["garden", "gate"])
         self.assertEqual(branches[0]["tags"], ["bookmark", "outdoors"])
+        self.assertEqual(restored["tags"]["outdoors"]["scope"], "node")
         self.assertEqual(branches[1]["meta"]["source"], "mixed")
 
     def test_mismatched_probabilities_are_omitted(self):
@@ -90,8 +99,45 @@ class AdapterChecks(unittest.TestCase):
         self.assertEqual(restored["chapters"], {"c1": chapter})
         self.assertEqual(restored["summaries"], {"s1": summary})
         self.assertEqual(restored["canonical"], ["window", "garden"])
-        self.assertEqual(restored["root"]["children"][0]["chapter_id"], "c1")
-        self.assertEqual(restored["root"]["summaries"], ["s1"])
+        window, = restored["root"]["children"]
+        self.assertEqual(window["children"][0]["chapter_id"], "c1")
+        self.assertEqual(window["summaries"], ["s1"])
+
+    def test_python_loom_keeps_custom_tag_scope_without_copying_settings(self):
+        source = native("socketteer")
+        source["tags"] = {"outdoors": {"name": "outdoors", "scope": "subtree", "extra": "private"}}
+        document, _ = convert(source, "socketteer", "open-loom")
+        restored, _ = convert(document, "open-loom", "socketteer")
+        self.assertNotIn("private", json.dumps(document))
+        definition = restored["tags"]["outdoors"]
+        self.assertEqual(definition["scope"], "subtree")
+        self.assertEqual(definition["name"], "outdoors")
+        self.assertFalse(definition["hide"])
+        self.assertFalse(definition["show_only"])
+        self.assertNotIn("bookmark", restored["tags"])
+
+    def test_python_loom_compound_node_cannot_discard_hidden_branches(self):
+        hidden = native("socketteer")["root"]
+        mask = {"id": "mask", "text": "A window opened onto the garden.",
+                "masked_head": hidden, "tail_id": "garden", "children": []}
+        for root in [mask, {"text": "", "children": [mask]}]:
+            with self.subTest(root=root.get("id")):
+                result = command("socketteer", "open-loom", {"root": root})
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("expand", result.stderr.lower())
+                self.assertNotIn("garden", result.stderr)
+
+    def test_python_loom_warns_before_the_editor_changes_literal_markup(self):
+        for text in ["A <p> tag", "Closing </p>", "Example </pre>"]:
+            with self.subTest(text=text):
+                result = command("loomsidian", "socketteer", {
+                    "current": "a", "nodes": {"a": {"parentId": None, "text": text}},
+                })
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["root"]["children"][0]["text"], text)
+                self.assertIn("rewrite", result.stderr)
+                self.assertNotIn(text, result.stderr)
 
     def test_alternative_parents_can_have_conflicting_sibling_orders(self):
         graph, _ = convert(native("webloom"), "webloom", "open-loom")

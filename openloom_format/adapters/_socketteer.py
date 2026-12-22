@@ -5,6 +5,26 @@ from ._tree import AdapterError, add_node, identifier, record, string_list, tree
 
 ROLES = {"AI": "model", "prompt": "human", "mixed": "mixed"}
 SOURCES = {value: key for key, value in ROLES.items()}
+BUILTIN_TAGS = {"bookmark", "canonical", "archived", "note", "pinned"}
+TAG_SCOPES = ("node", "subtree", "ancestry")
+
+
+def _custom_tags(branches, nodes, extension):
+    """Register custom names with Python Loom's default display settings."""
+    names = {tag["name"] for tag in branches.get("tags", [])}
+    for node in nodes.values():
+        names.update(node["tags"])
+    scopes = record(extension.get("tagScopes", {}))
+    definitions = {}
+    for name in sorted(names - BUILTIN_TAGS):
+        scope = scopes.get(name, "node")
+        if scope not in TAG_SCOPES:
+            raise AdapterError("Invalid Python Loom tag scope.")
+        definitions[name] = {
+            "name": name, "scope": scope, "hide": False, "show_only": False,
+            "toggle_key": "None", "icon": "None",
+        }
+    return definitions
 
 
 def _outline(data):
@@ -105,6 +125,17 @@ def read_nested(data, warnings):
     if "selected_node_id" in outer:
         branches["currentNodeId"] = outer["selected_node_id"]
     outline = _outline(outer)
+    scopes = {}
+    for name, definition in record(outer.get("tags", {})).items():
+        if name in BUILTIN_TAGS:
+            continue
+        scope = record(definition).get("scope", "node")
+        if scope not in TAG_SCOPES:
+            raise AdapterError("Invalid Python Loom tag scope.")
+        scopes[name] = scope
+    if scopes:
+        branches["tags"] = [{"name": name} for name in scopes]
+        outline["tagScopes"] = scopes
     if outline:
         branches["extensions"] = {"socketteer-loom": outline}
     responses = record(outer.get("model_responses", {}))
@@ -115,6 +146,8 @@ def read_nested(data, warnings):
     while pending:
         raw_node, parent = pending.pop()
         raw = record(raw_node)
+        if "masked_head" in raw:
+            raise AdapterError("Expand all compound nodes in Python Loom before conversion to keep hidden branches.")
         original = raw.get("id")
         key = original
         if not isinstance(key, str) or not key or key in branches["nodes"]:
@@ -154,8 +187,12 @@ def read_nested(data, warnings):
 
 def write_nested(branches, parents, texts, warnings):
     nodes = {}
-    outline = _outline(record(branches.get("extensions", {}).get("socketteer-loom", {})))
+    extension = record(branches.get("extensions", {}).get("socketteer-loom", {}))
+    outline = _outline(extension)
     for key, text in texts.items():
+        # Match the editor's fix_miro_tree test, including its partial closing tag.
+        if "<p>" in text or "</p" in text:
+            warnings.add("Python Loom can rewrite text that contains <p> or </p when it opens this file.")
         node = branches["nodes"][key]
         role = node["author"]["role"]
         if role not in SOURCES:
@@ -177,11 +214,14 @@ def write_nested(branches, parents, texts, warnings):
             nodes[key]["parent_id"] = parent
 
     roots = branches["rootNodeIds"]
-    if len(roots) == 1 and len(nodes) > 1:
+    if len(roots) == 1 and len(nodes) > 1 and not texts[roots[0]]:
         root = nodes[roots[0]]
     else:
-        # The Python Loom loader reads root.children[0] even with a selection.
+        # The editor locks its container and reads children[0] even with a selection.
         root = {"id": identifier(), "text": "", "children": [nodes[key] for key in roots]}
+        for child in root["children"]:
+            child["parent_id"] = root["id"]
         warnings.add("Added an empty Python Loom root to contain the original roots.")
     root["mutable"] = False
+    outline["tags"] = _custom_tags(branches, nodes, extension)
     return {"root": root, "selected_node_id": branches.get("currentNodeId", roots[0]), **outline}
