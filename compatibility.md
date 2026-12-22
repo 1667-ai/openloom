@@ -41,8 +41,8 @@ A mapping does not indicate that an application reads Open Loom.
 | [Webloom](https://github.com/lyramakesmusic/webloom/blob/a227fd5ee0d26aedddcd0493963ee91ec1a3d54d/tree.js#L427-L456) | Give each alternative parent a separate continuation edge. Map `selected_path` to `currentPath`. | A single parent can change the selected text. Webloom also requires coordinates on import. Preserve them in an extension. |
 | [Open WebUI](https://github.com/open-webui/open-webui/blob/8f8ff29b4c6e869049ccc915b2d73ab5ff3f03d4/backend/open_webui/models/chats.py#L529-L613) | Prefer `history.messages`, `parentId`, `childrenIds`, and `currentId`. Use dialogue mode. | A flat transcript can omit alternate replies. Report any missing branches and unsupported message types. |
 | [SillyTavern](https://github.com/SillyTavern/SillyTavern/blob/591f1ebe607ef8939317be695b4c6235b98ae4fc/public/scripts/swipe-picker.js#L126-L145) | Map each swipe to a sibling. Attach later turns only to the selected reply. | Keep `swipe_info` with its corresponding reply. A single chat file cannot establish links to all separate chats. |
-| [1667](https://github.com/1667-ai/1667/blob/bf5be93e491f207fc667c4db41ac9eb8d1e0f251/shared/token-probabilities.ts#L54-L107) | Convert the UTF-16 offset to a UTF-8 byte count. Preserve partial records. | One node can have [several requests](https://github.com/1667-ai/1667/blob/bf5be93e491f207fc667c4db41ac9eb8d1e0f251/shared/types.ts#L42-L49). Do not combine evidence from different requests. |
-| [lync](https://github.com/deepfates/lync/blob/828a14017ea71519c510b0808a49d6382a36ed33/FORMAT.md) | Map supported text events to nodes. Interpret ordered parents by event type. | An event log can record decisions and tools. Keep the original log for a complete history. |
+| [1667](https://github.com/1667-ai/1667/blob/bf5be93e491f207fc667c4db41ac9eb8d1e0f251/shared/token-probabilities.ts#L54-L107) | [Check the original tokens](#1667-token-boundaries) before you convert the UTF-16 offset to a UTF-8 byte count. | One node can have [several requests](https://github.com/1667-ai/1667/blob/bf5be93e491f207fc667c4db41ac9eb8d1e0f251/shared/types.ts#L42-L49). Do not combine evidence from different requests. |
+| [lync](https://github.com/deepfates/lync/blob/828a14017ea71519c510b0808a49d6382a36ed33/FORMAT.md) | [Check for retractions](#lync-retractions) before you map text events to nodes. Interpret ordered parents by event type. | A later event can prohibit the export of earlier text. Keep the original log separate. |
 
 [Exoloom](https://exoloom.io/) advertises import and export.
 We need an example export before we can specify a mapping.
@@ -51,6 +51,7 @@ We need an example export before we can specify a mapping.
 
 1. Preserve every root and the order of the children. Keep distinct IDs for identical replies.
 2. In buffer mode, join the text on one path without separators. Preserve spaces and line endings.
+   For [MiniLoom document versions](#miniloom-document-versions), first make a separate buffer copy.
 3. In dialogue mode, preserve message boundaries and speaker order.
 4. For simultaneous inputs, use one edge with primary and context sources.
 5. For alternative paths, use separate continuation edges. Follow the selected path if available.
@@ -58,14 +59,47 @@ We need an example export before we can specify a mapping.
 7. Preserve unknown blocks, extension data, and generation evidence on re-export.
 8. Report every fallback that changes authorship, selection, text, or topology.
 
-### Edits to a complete document
+### lync retractions
 
-A source can store the entire document at each node.
-Some sources store a patch that reconstructs that document.
-First, reconstruct the complete text as described in section 8.4 of the 2.0 draft.
+The Technical Name *payload* means the data in the `payload` field of a lync event.
+Apply the [lync rules](https://github.com/deepfates/lync/blob/828a14017ea71519c510b0808a49d6382a36ed33/FORMAT.md#L98-L131) to all available events before export.
+File order has no effect.
 
-If the parent text is an exact prefix, a buffer adapter can store only the added text.
-If a rewrite changes the prefix, create separate branches at the last unchanged text.
+1. Exclude invalid events and damaged events. Report all events with the same ID but different body bytes.
+   Exclude all such versions from the export and from retraction checks.
+2. For each accepted event of a known kind, apply the rules for that exact kind.
+3. For each accepted event of an unknown kind with `critical: true`, check each direct parent separately.
+   Compare the two sets of author names. Each set contains the nonempty decoded strings in
+   `author.actor`, `author.operator`, and `author.imported_by`.
+4. If the sets have a common name, exclude that parent's payload from the entire export.
+   This rule includes data in extensions. You can keep the parent ID for references.
+   This check does not apply to more distant ancestors.
+
+Repeat these checks each time you add events to the log.
+
+### 1667 token boundaries
+
+The [1667 alignment code](https://github.com/1667-ai/1667/blob/bf5be93e491f207fc667c4db41ac9eb8d1e0f251/shared/token-probabilities.ts#L183-L205)
+can remove spaces from the first or last token and keep its original probability.
+For example, the probability of `" over"` does not apply to `"over"`.
+If you cannot verify an exact match with the original token, omit the token.
+Keep one continuous range of complete tokens.
+Set `startByte` to the number of UTF-8 bytes before the first retained token in the text block.
+If no such range remains, omit `tokens`.
+
+### MiniLoom document versions
+
+For the [MiniLoom mapping in section 8.4](upstream/spec.md#84-miniloom-jd-pminihf), apply the patches from the root to each node.
+Store the complete document as the text content of each node.
+Keep the original patch in `extensions["miniloom"].patch`.
+If the parent contains `A` and the child contains `AB`, read the child alone to get `AB`.
+Do not join these two versions.
+
+For an editor that joins text along a path, you can make a separate buffer copy.
+Keep the original mapping intact.
+If the child starts with the exact parent text, store only the added text in the new child.
+In this example, the buffer joins `A` and `B` to give `AB`.
+If a rewrite changes the prefix, create separate branches at the end of the common prefix.
 Use `editedFrom` for known edit history.
 Keep original boundaries and parent IDs in a source extension if the conversion changes them.
 
